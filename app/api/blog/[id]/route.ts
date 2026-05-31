@@ -1,4 +1,5 @@
 import {prisma} from "@/lib/db"
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server"; 
 
 type RouteContext = { params: Promise<{id: string}> }
@@ -48,6 +49,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext) {
       },
     });
 
+    revalidatePath(`/blog/${id}`);
+
     return NextResponse.json({ success: true, data: blog }, { status: 200 });
   } catch (error) {
     console.log(error);
@@ -65,6 +68,8 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext) {
     await prisma.blog.delete({
       where: { id: Number(id) },
     });
+
+    revalidatePath(`/blog/${id}`);
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
